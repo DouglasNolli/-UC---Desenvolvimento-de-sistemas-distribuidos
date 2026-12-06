@@ -1,0 +1,33 @@
+### 1. Pedido válido -> processado pelos 3 consumidores
+POST http://localhost:8080/pedidos
+Content-Type: application/json
+
+{
+  "cliente": "Maria",
+  "produto": "Notebook",
+  "quantidade": 2,
+  "valor": 3500.00
+}
+
+### 2. Pedido inválido na API -> 400 (nem chega ao RabbitMQ)
+POST http://localhost:8080/pedidos
+Content-Type: application/json
+
+{
+  "cliente": "",
+  "produto": "Notebook",
+  "quantidade": 0,
+  "valor": 10
+}
+
+### 3. Mensagem com campos inválidos publicada direto -> consumidores rejeitam -> pedidos.dlq
+POST http://localhost:8080/pedidos/invalido
+Content-Type: text/plain
+
+{"id": 99, "cliente": "Joao", "produto": "Mouse", "quantidade": -5, "valor": 50}
+
+### 4. Mensagem que não é JSON -> erro de conversão -> pedidos.dlq
+POST http://localhost:8080/pedidos/invalido
+Content-Type: text/plain
+
+isso nao e um json
